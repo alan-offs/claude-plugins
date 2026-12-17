@@ -1,0 +1,16 @@
+{
+  "name": "offspring-digital-plugins",
+  "owner": { "name": "Offspring Digital" },
+  "metadata": {
+    "description": "Claude Code plugins for the Offspring Digital team",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "context-bar",
+      "source": "./plugins/context-bar",
+      "description": "Stacked context-usage bar above the prompt; /show-context toggles it",
+      "version": "0.1.0"
+    }
+  ]
+}

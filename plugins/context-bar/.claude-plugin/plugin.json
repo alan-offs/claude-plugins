@@ -1,0 +1,9 @@
+{
+  "name": "context-bar",
+  "version": "0.1.0",
+  "description": "Stacked context-usage bar above the prompt; /show-context toggles it",
+  "author": {
+    "name": "Offspring Digital"
+  },
+  "types": "./types/index.d.ts"
+}
