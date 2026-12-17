@@ -1,0 +1,8 @@
+2020-10-07 17:58:43.421179	CHUNSOFT	CUR	Unspecified	Walk,Attack,QuickStrike,Shoot,Shock,Sleep,Hurt,Idle,Swing,Double,Hop,Charge,Rotate
+2025-12-23 02:47:04.237398	<@!217653022094786560>	CUR	CC_BY-NC_4	EventSleep,Wake,Eat,Tumble,Pose,Pull,Pain,Float,DeepBreath,Nod,Sit,LookUp,Sink,Trip,Laying,LeapForth,Head,Cringe,LostBalance,TumbleBack,HitGround,Faint
+2025-12-23 02:50:14.012801	<@!276369635304275968>	CUR	CC_BY-NC_4	Trip,HitGround,Faint
+
+# Used by the context-bar mod (personal, non-commercial decoration):
+# Walk-Anim.png, Idle-Anim.png  — CHUNSOFT (original PMD game sprites), via PMDCollab/SpriteCollab
+# Sit-Anim.png                  — SpriteCollab contributors, CC BY-NC 4.0
+# Source: https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0026
