@@ -10,6 +10,14 @@ export type Act =
   | 'duck' | 'bulb' | 'book' | 'laptop' | 'hammer' | 'chase' | 'sign'
   | 'confetti' | 'trophy' | 'fire'
   | 'love' | 'tickle' | 'jump' | 'dizzy' | 'steam'
+  | 'guitar' | 'balloon' | 'lift' | 'game' | 'yoga' | 'pizza'
+  | 'cook' | 'crystal' | 'board' | 'magnifier' | 'news' | 'telescope'
+  | 'paint' | 'broom' | 'wand' | 'skate' | 'jetpack' | 'treadmill'
+  | 'bell' | 'hourglass' | 'megaphone'
+  | 'fireworks' | 'cake' | 'cool' | 'flag' | 'firstaid' | 'storm' | 'ghost'
+  | 'flower' | 'wink' | 'spin' | 'boxing' | 'tableflip'
+  /** In December. */
+  | 'gift' | 'tree' | 'snowman' | 'cane'
 
 export type Pet = {
   pose: Pose

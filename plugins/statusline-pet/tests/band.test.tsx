@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 
 import {
-  ACTS, ACT_WIDTH, LINES, drawAct, drawPet, isDrawable, modelName, perform, petSvg, speak, timeLeft,
+  ACTS, ACT_LINES, ACT_WIDTH, LINES, NOEL_ACTS, drawAct, drawPet, isDrawable, modelName, momentLines, perform, petSvg, speak, timeLeft,
 } from '../hooks/register'
 
 const DEC = Date.UTC(2026, 11, 24, 12)
@@ -124,7 +124,7 @@ test('every pet row is nine cells', () => {
 })
 
 test('every act keeps its width and two colors a cell, so a terminal shows it as painted', () => {
-  for (const [pose, acts] of Object.entries(ACTS) as any)
+  for (const [pose, acts] of [...Object.entries(ACTS), ['idle', NOEL_ACTS]] as any)
     for (const act of acts)
       for (let frame = 0; frame < 12; frame++) {
         expect(`${act} ${frame} ${isDrawable(pose, act, frame)}`).toBe(`${act} ${frame} true`)
@@ -145,6 +145,46 @@ test('an act holds for a while, changes with the pose, and never repeats at once
     last = next
   }
   expect(seen.size).toBe(ACTS.idle.length)
+})
+
+test('every act moves', () => {
+  for (const [pose, acts] of [...Object.entries(ACTS), ['idle', NOEL_ACTS]] as any)
+    for (const act of acts) {
+      const frames = new Set(Array.from({ length: 12 }, (_, frame) => JSON.stringify(drawAct(pose, act, frame))))
+      expect(`${act} ${frames.size > 1}`).toBe(`${act} true`)
+    }
+})
+
+test('the festive acts come only in December', () => {
+  const seen = (isNoel: boolean) => {
+    const acts = new Set<string>()
+    let last = perform(null, 'idle', 0, isNoel)
+    for (let turn = 1; turn <= 500; turn++) {
+      last = perform(last, 'idle', turn * 12_000, isNoel)
+      acts.add(last.act)
+    }
+    return NOEL_ACTS.filter(act => acts.has(act)).length
+  }
+  expect(seen(true)).toBe(NOEL_ACTS.length)
+  expect(seen(false)).toBe(0)
+})
+
+test('every line is said once and fits its bubble', () => {
+  const lines = [...Object.values(LINES), ...Object.values(ACT_LINES)].flat() as string[]
+  expect(new Set(lines).size).toBe(lines.length)
+  for (const line of lines) expect(`${line} ${line.length <= 42}`).toBe(`${line} true`)
+})
+
+test('words about an act leave with it', () => {
+  const about = { pose: 'idle', line: 'Shh, you will scare the fish.', at: 0, act: 'fishing' } as const
+  expect(speak(about, 'idle', 12_000, false, 0, 'fishing')).toBe(about)
+  expect(speak(about, 'idle', 12_000, false, 0, 'yoga') === about).toBe(false)
+})
+
+test('the pet knows the hour and the day', () => {
+  // Tuesday noon says nothing special; Friday night does.
+  expect(momentLines(new Date(2027, 5, 8, 12).getTime()).length).toBe(0)
+  expect(momentLines(new Date(2027, 5, 11, 23).getTime()).some(line => /Friday/.test(line))).toBe(true)
 })
 
 test('names and times', () => {
