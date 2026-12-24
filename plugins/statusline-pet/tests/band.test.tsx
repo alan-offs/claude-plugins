@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { drawPet, modelName, petSvg, speak, timeLeft } from '../hooks/register'
+import { drawPet, modelName, petSvg, snowRow, speak, timeLeft } from '../hooks/register'
 
 const DEC = Date.UTC(2026, 11, 24, 12)
 const BAND = {
@@ -213,4 +213,14 @@ test('a wide terminal colors the latest request and the cost', async ($, on) => 
     expect(`${text} ${found?.props.color}`).toBe(`${text} ${color}`)
   }
   await ui.unmount()
+})
+
+test('terminal snow keeps its width, falls and never bunches up', () => {
+  for (let frame = 0; frame < 60; frame++) {
+    const rows = [0, 1, 2, 3].map(row => snowRow(row, 120, frame))
+    for (const row of rows) expect(row.length).toBe(120)
+    const flakes = rows.join('').replace(/ /g, '').length
+    expect(flakes >= 8 && flakes <= 24).toBe(true)
+  }
+  expect(snowRow(1, 120, 7) === snowRow(1, 120, 8)).toBe(false)
 })
