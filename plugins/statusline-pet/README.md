@@ -7,8 +7,8 @@ desktop app.
   editing, running, waiting for you, done, error, idle) and chats in a bubble.
 - Model and effort, folder, git branch and changed lines.
 - Context use, estimated session cost, prompt cache, session and weekly limits.
-- The Offspring Digital name (with its logo on the desktop), plus a Santa hat and
-  lights in December, and falling snow on the desktop.
+- The Offspring Digital name and logo, plus a Santa hat and lights in December,
+  and falling snow on the desktop.
 
 The pet's lines are fixed text, so it makes no model calls and uses no tokens. It
 runs read-only `git` commands in the session's folder and sends nothing anywhere.

@@ -174,7 +174,7 @@ test('a terminal shows the pet, its bubble and every figure', async ($, on) => {
   engine(on)
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
   await clock.advance(1000)
-  for (const text of [/▜█████▛/, /◄/, /Merry Noel/, /Offspring Digital/, ...TERMINAL_FIGURES]) {
+  for (const text of [/▜█████▛/, /◄/, /Merry Noel/, /Offspring Digital/, /⣰⣉⣀⣀⣀⣠⠊⠁/, ...TERMINAL_FIGURES]) {
     const found = await ui.find({ type: 'Text', text })
     expect(`${text} ${!!found}`).toBe(`${text} true`)
   }

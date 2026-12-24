@@ -28,6 +28,8 @@ export type Stats = {
   cache: { isWarm: boolean; expiresAt: number | null } | null
   session: Limit | null
   week: Limit | null
+  /** Tokens of the latest model request: fresh, cache read, cache written, out. */
+  request: { input: number; read: number; write: number; output: number } | null
 }
 
 declare module 'claude-code' {

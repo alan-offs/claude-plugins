@@ -233,6 +233,9 @@ export function petSvg(pose: Pose, frame: number, hasHat: boolean): string {
 const LOGO_SIZE = 32
 export const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${LOGO_SIZE}" height="${LOGO_SIZE}" viewBox="0 0 192 192"><circle cx="96" cy="96" r="96" fill="#000"/><path d="M69.7 39.7H146.7L116.7 75.7L146.7 111L116.7 147H39.7L69.7 111L39.7 75.7Z" fill="none" stroke="#fff" stroke-width="7.5" stroke-linejoin="round"/></svg>`
 
+/** The same icon for a terminal, which draws no SVG: its outline in braille dots. */
+export const LOGO_ROWS = ['⢀⡠⠋⠉⠉⠉⣉⠏', '⠪⡀⠀⠀⠀⠘⡄⠀', '⠀⠘⡄⠀⠀⠀⠈⡢', '⣰⣉⣀⣀⣀⣠⠊⠁'] as const
+
 /** The speech bubble's tail, pointing left at the pet. */
 const tailSvg = (color: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="12" viewBox="0 0 8 12"><path d="M8 0V12L0 6Z" fill="${color}"/></svg>`
@@ -322,6 +325,7 @@ let effort: string | null = null
 let isStarted = false
 let isMeasuring = false
 let said: Said | null = null
+let request: Stats['request'] = null
 let contextPercent = 0
 
 function poseAt(now: number): Pose {
@@ -382,6 +386,7 @@ async function measure($: EngineInterface) {
         : null,
       session: limit('five_hour'),
       week: limit('seven_day'),
+      request,
     }
     contextPercent = fresh.percent ?? 0
     await update($, stats, () => fresh)
@@ -422,7 +427,17 @@ export const register: Register = (on, options) => {
 
   on('turn.step', async function* ($, e, next) {
     if (!e.agentId) effort = e.effort === undefined ? null : String(e.effort)
-    return yield* next(e)
+    const response = yield* next(e)
+    if (!e.agentId && response.usage) {
+      const { usage } = response
+      request = {
+        input: usage.input_tokens ?? 0,
+        read: usage.cache_read_input_tokens ?? 0,
+        write: usage.cache_creation_input_tokens ?? 0,
+        output: usage.output_tokens ?? 0,
+      }
+    }
+    return response
   })
 
   on('tool.call', async ($, e, next) => {
@@ -524,7 +539,8 @@ export const register: Register = (on, options) => {
                   <Box>{twinkle}</Box>
                 </Box>
               )}
-              {isWide && <Text bold wrap="truncate-end">Offspring Digital</Text>}
+              <Box flexGrow={1} />
+              {isWide && <Box flexShrink={0}><Text bold>Offspring Digital</Text></Box>}
             </Box>
 
             {terminal === 'full' && info !== null ? (
@@ -558,6 +574,11 @@ export const register: Register = (on, options) => {
                     {cacheText(info.cache, now)}
                   </Text>
                 )}
+                {info.request !== null && e.props.bodyColumns >= 125 && (
+                  <Text dimColor wrap="truncate-end">
+                    {`in ${count(info.request.input)}  cr ${count(info.request.read)}  cw ${count(info.request.write)}  out ${count(info.request.output)}`}
+                  </Text>
+                )}
               </Box>
             ) : <Text> </Text>}
 
@@ -568,6 +589,12 @@ export const register: Register = (on, options) => {
               </Box>
             ) : <Text> </Text>}
           </Box>
+
+          {e.props.bodyColumns >= 70 && (
+            <Box flexDirection="column" flexShrink={0} width={8}>
+              {LOGO_ROWS.map(row => <Text bold>{row}</Text>)}
+            </Box>
+          )}
         </Box>
       )
     }
