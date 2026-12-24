@@ -11,6 +11,12 @@
       "source": "./plugins/context-bar",
       "description": "Stacked context-usage bar above the prompt; /show-context toggles it",
       "version": "0.1.0"
+    },
+    {
+      "name": "statusline-pet",
+      "source": "./plugins/statusline-pet",
+      "description": "Statusline above the prompt, in the terminal and the desktop app: a talking Claude pet with git, context, cost, cache and plan limits",
+      "version": "0.4.1"
     }
   ]
 }
