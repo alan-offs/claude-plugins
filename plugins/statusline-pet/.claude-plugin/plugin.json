@@ -1,0 +1,9 @@
+{
+  "name": "statusline-pet",
+  "version": "0.1.0",
+  "description": "A statusline-like band above the prompt in the desktop app: an animated Claude pet, git, context, cost, cache and plan limits",
+  "author": {
+    "name": "Offspring Digital"
+  },
+  "types": "./types/index.d.ts"
+}

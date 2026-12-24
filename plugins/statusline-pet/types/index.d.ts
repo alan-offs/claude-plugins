@@ -1,0 +1,37 @@
+export type Pose =
+  | 'idle' | 'thinking' | 'reading' | 'editing'
+  | 'running' | 'waiting' | 'done' | 'error'
+
+export type Pet = {
+  pose: Pose
+  frame: number
+  now: number
+  isNoel: boolean
+  /** What the pet is saying; empty before its first words. */
+  line: string
+}
+
+export type Limit = { percent: number; resetsAt: number | null }
+
+export type Stats = {
+  model: string
+  effort: string | null
+  folder: string
+  branch: string | null
+  isDirty: boolean
+  added: number
+  removed: number
+  tokens: number
+  window: number
+  percent: number | null
+  usd: number | null
+  cache: { isWarm: boolean; expiresAt: number | null } | null
+  session: Limit | null
+  week: Limit | null
+}
+
+declare module 'claude-code' {
+  interface PluginState {
+    'statusline-pet': { pet: Pet; stats: Stats | null }
+  }
+}
