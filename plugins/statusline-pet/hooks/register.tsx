@@ -58,6 +58,17 @@ export const LINES: Record<Pose, readonly string[]> = {
     'So quiet. Did we ship it?',
     'Stretch break! You too, human.',
     'I counted all the pixels. Twice.',
+    'Do androids dream of electric snacks?',
+    'I alphabetized your semicolons.',
+    'My other pet is a mainframe.',
+    'Loading enthusiasm... 99%.',
+    'I would water the plants. We have none.',
+    'Still here. Still adorable.',
+    'Is it lunch in any time zone?',
+    'Drink some water, human.',
+    'I named all your branches. Hi, Kevin.',
+    'Boredom level: refactoring for fun.',
+    'Ask me anything. Except regex.',
   ],
   thinking: [
     'Hmm... let me cook.',
@@ -67,6 +78,15 @@ export const LINES: Record<Pose, readonly string[]> = {
     'Big brain time.',
     'Hold on, I had it a second ago.',
     'One does not simply guess.',
+    'Let me sleep on it. Kidding!',
+    'Connecting the dots. So many dots.',
+    'My hamster wheel is at full speed.',
+    'It depends. It always depends.',
+    'Warming up both brain cells.',
+    'Shh... the idea is almost here.',
+    'What would a senior pet do?',
+    'Weighing my options. They are heavy.',
+    'Have we tried naming it better?',
   ],
   reading: [
     'Reading... with tiny square eyes.',
@@ -75,6 +95,14 @@ export const LINES: Record<Pose, readonly string[]> = {
     'Looking for clues, detective style.',
     'I read the docs. Yes, really.',
     'So many files, so few eyes.',
+    'Chapter one: import everything.',
+    'This plot has too many callbacks.',
+    'A TODO from 2019. Vintage!',
+    'Scrolling, scrolling, scrolling...',
+    'Aha! Page 42. Of course.',
+    'The butler did it. In utils.',
+    'No spoilers, please.',
+    'Reading between the lines of code.',
   ],
   editing: [
     'Tap tap tap... art!',
@@ -83,6 +111,15 @@ export const LINES: Record<Pose, readonly string[]> = {
     'Tidying up. Mind the wet paint.',
     'Fewer bugs, more hugs.',
     'This line sparks joy. That one, no.',
+    'Measure twice, commit once.',
+    'Ctrl+Z is my safety net.',
+    'A little off the top? Sure.',
+    'Tabs or spaces? I will never tell.',
+    'Beep boop, new code coming through.',
+    'I put the fun in function.',
+    'Hand-crafted, pixel by pixel.',
+    'Renaming things: the final boss.',
+    'Out with the old, in with the bold.',
   ],
   running: [
     'Run, little legs, run!',
@@ -91,6 +128,14 @@ export const LINES: Record<Pose, readonly string[]> = {
     'Please be green, please be green...',
     'Brb, chasing a process.',
     'Leg day is every day here.',
+    'Hold my coffee!',
+    'Are we there yet?',
+    'Go go gadget terminal!',
+    'Faster than your CI, I promise.',
+    'Commands go brrr.',
+    'I should have stretched first.',
+    'Running with scissors? Never.',
+    'Catch you at the exit code!',
   ],
   waiting: [
     'Psst! I need you, human.',
@@ -98,6 +143,13 @@ export const LINES: Record<Pose, readonly string[]> = {
     'Your move, boss!',
     'Waving very politely over here.',
     'Yes? No? Maybe? Pick one!',
+    'Knock knock. It is me, a prompt.',
+    'I will just stand here. Cutely.',
+    'Tick tock, dear human.',
+    'Permission to be awesome?',
+    'I brought a question for you!',
+    'Earth to human, come in!',
+    'Say yes. Or no. I am not picky.',
   ],
   done: [
     'Ta-da!',
@@ -105,12 +157,26 @@ export const LINES: Record<Pose, readonly string[]> = {
     'Done! Snack time?',
     'And that is how we do it.',
     'Mission accomplished, boss!',
+    'Boom! Next, please.',
+    'Easy peasy, lemon squeezy.',
+    'Another one for the fridge door.',
+    'I would like to thank my pixels.',
+    'Take a bow, team!',
+    'Shipped with love.',
+    'That deserves a cookie.',
+    'Who is a good pet? Me!',
   ],
   error: [
     'Ouch. That was not me. Probably.',
     'Well, that escalated quickly.',
     'Have you tried turning me off and on?',
     'I tripped over the internet.',
+    'That is not a bug, it is a surprise.',
+    'Oopsie. Deep breaths, everyone.',
+    'We do not talk about this one.',
+    'Plan B it is. Or plan C.',
+    'My lucky pixel fell off.',
+    'It worked in my dream.',
   ],
   poked: [
     'Hehe, that tickles!',
@@ -119,6 +185,13 @@ export const LINES: Record<Pose, readonly string[]> = {
     'Eek! Warn me first!',
     'Again! Again!',
     'You found the secret button.',
+    'Boop received. Boop returned!',
+    'That is my good side!',
+    'Ha! Right in the pixels!',
+    'Beep! You have reached the pet.',
+    'One boop a day keeps bugs away.',
+    'Hi hi hi!',
+    'Careful, I am full of coffee.',
   ],
   grumpy: [
     'Hey! I am not a button!',
@@ -126,6 +199,12 @@ export const LINES: Record<Pose, readonly string[]> = {
     'Stop poking, start coding!',
     'Everything is spinning...',
     'I am telling HR.',
+    'Personal space, please!',
+    'I bite. Softly, but I bite.',
+    'That is it. I am unionizing.',
+    'Do you poke your colleagues too?',
+    'Grrr! ...was that scary?',
+    'My pixels are not a stress ball!',
   ],
 }
 
@@ -135,6 +214,11 @@ const NOEL_LINES = [
   'Dear Santa: zero merge conflicts, please.',
   'Snow outside, no bugs inside.',
   'Never deploy on Christmas Eve!',
+  'I am on the nice list. I checked twice.',
+  'Jingle bells, no code smells!',
+  'All I want for Christmas is green CI.',
+  'Rudolph would pass this review.',
+  'I left cookies for Santa. In the cache.',
 ] as const
 
 const FULL_LINES = [
@@ -142,7 +226,83 @@ const FULL_LINES = [
   'So many tokens, so little head.',
 ] as const
 
-type Said = { pose: Pose; line: string; at: number }
+const LATE_LINES = [
+  'It is late. Even the bugs are asleep.',
+  'Psst. Bed is a feature too.',
+  'Burning the midnight tokens, are we?',
+] as const
+const MORNING_LINES = [
+  'Good morning! Coffee first, code later.',
+  'Rise and shine and git pull!',
+] as const
+const MONDAY_LINES = ['Monday again? Who approved that?', 'New week, new branches!'] as const
+const FRIDAY_LINES = ['It is Friday! Step away from prod.', 'Weekend loading... almost there.'] as const
+
+/** What suits only this hour or day, by the person's own clock. */
+export function momentLines(now: number): readonly string[] {
+  const date = new Date(now)
+  const hour = date.getHours()
+  const day = date.getDay()
+  return [
+    ...(hour >= 22 || hour < 5 ? LATE_LINES : []),
+    ...(hour >= 5 && hour < 10 ? MORNING_LINES : []),
+    ...(day === 1 ? MONDAY_LINES : []),
+    ...(day === 5 ? FRIDAY_LINES : []),
+  ]
+}
+
+/** Words that go with an act. They leave with it, so the pet never talks of a prop it has put down. */
+export const ACT_LINES: Partial<Record<Act, readonly string[]>> = {
+  coffee: ['Espresso yourself!', 'Coffee in, code out.', 'Java. The good kind.'],
+  dance: ['Shake it like a flaky test!', 'Dance like nobody is reviewing.'],
+  juggle: ['Three balls, zero race conditions.', 'Look, I am multithreading!'],
+  handstand: ['The code looks fine from down here.', 'Stack overflow? Stack upside down!'],
+  fishing: ['Fishing for bugs. Not phishing!', 'Shh, you will scare the fish.'],
+  guitar: ['This one is called Merge in C minor.', 'Any requests? Not pull ones.'],
+  balloon: ['Up, up and a-deploy!', 'This balloon is my cloud storage.'],
+  lift: ['One more rep-ository!', 'I lift. Mostly heavy dependencies.'],
+  game: ['One more level, then work.', 'Paused? You cannot pause online!'],
+  yoga: ['Ommm... inhale code, exhale bugs.', 'I am one with the terminal.'],
+  pizza: ['Pizza: the original pie chart.', 'Sharing is caring. Not this slice.'],
+  gift: ['For me? You should not have!', 'I hope it is a bigger context window.'],
+  tree: ['A binary tree, with ornaments.', 'O Christmas tree, O sorted tree!'],
+  snowman: ['Meet Frosty, our cold cache.', 'He is cool. Literally.'],
+  cane: ['Sweet! A shepherd hook. useCandy().', 'Peppermint-driven development.'],
+  duck: ['The duck says: check the config.', 'Quack twice if it is DNS.'],
+  bulb: ['Wait... wait... got it!', 'I have a bright idea!'],
+  cook: ['Order up! One fresh idea.', 'Flipping bits and eggs.'],
+  crystal: ['I foresee... a missing semicolon.', 'The orb says: read the logs.'],
+  board: ['Let me draw you a diagram.', 'Boxes and arrows. Mostly arrows.'],
+  book: ['A real page-turner, this file.', 'Once upon a time, in main...'],
+  magnifier: ['Elementary, my dear human.', 'I spy a suspicious bracket.'],
+  news: ['Breaking news: nothing broke!', 'Extra, extra! Read all the diffs!'],
+  telescope: ['Land ahoy! I see the function!', 'I see your bug from here.'],
+  laptop: ['Hacking into the mainframe. Politely.', 'Clickety clack, clickety clack.'],
+  hammer: ['If it fits, it ships. Bonk!', 'Everything looks like a nail.'],
+  paint: ['A happy little function, right here.', 'Move over, Picasso.'],
+  broom: ['Sweeping bugs, not under the rug.', 'Spring cleaning for spaghetti code.'],
+  wand: ['Abraca-refactor!', 'Sufficiently advanced technology!'],
+  chase: ['Come back here, little bug!', 'It is a feature! Catch it anyway!'],
+  skate: ['Kickflip into production!', 'Rolling out. Not rolling back.'],
+  jetpack: ['Houston, we have lift-off!', 'To the cloud! The fluffy kind.'],
+  treadmill: ['Infinite loop, but healthy.', 'Running in place. Like a while(true).'],
+  sign: ['Sign here, please!', 'Read the sign, human!'],
+  bell: ['Ding ding! Room service for you!', 'Ring ring! Decision time!'],
+  hourglass: ['No rush. The sand is patient.', 'Time flies. I just stand.'],
+  megaphone: ['ATTENTION, HUMAN! Please. Thanks.', 'Is this thing on? HELLO!'],
+  confetti: ['Party time! I will sweep later.', 'Confetti! Garbage-collect that.'],
+  trophy: ['Best pet, fifth year in a row.', 'And the winner is... us!'],
+  fireworks: ['Ooooh! Aaaah!', 'Boom, but the good kind!'],
+  cake: ['The cake is not a lie!', 'Make a wish! Zero bugs.'],
+  cool: ['Deal with it.', 'Too cool for try-catch.'],
+  flag: ['One small step for a pet...', 'I claim this commit!'],
+  fire: ['This is fine.', 'Cozy in here, is it not?'],
+  firstaid: ['Just a flesh wound!', 'Is there a debugger in the house?'],
+  storm: ['My own cloud. Not the good kind.', 'Every bug has a silver lining.'],
+  ghost: ['Boo! A null pointer!', '404: courage not found.'],
+}
+
+type Said = { pose: Pose; line: string; at: number; act: Act | null }
 
 /**
  * What the pet says now. A line stays long enough to be read, though the pose
@@ -154,22 +314,31 @@ export function speak(
   now: number,
   isNoel: boolean,
   percent: number,
+  act: Act | null = null,
 ): Said {
   const age = last === null ? Infinity : now - last.at
   const isUrgent = pose === 'poked' || pose === 'grumpy' || pose === 'waiting' || pose === 'done' || pose === 'error'
   const isDue =
     last === null ||
+    (last.act !== null && last.act !== act && age >= 4_000) ||
     (pose === last.pose ? age >= (pose === 'idle' ? 20_000 : 9_000) : isUrgent || age >= 4_000)
   if (!isDue) return last
 
   const isChatty = pose === 'idle' || pose === 'thinking'
+  const isFresh = (line: string) => line !== last?.line
+  const fitting = (act === null ? [] : ACT_LINES[act] ?? []).filter(isFresh)
+  // Half the time about the act, so that its few lines do not wear out.
+  if (act !== null && fitting.length > 0 && Math.random() < 0.5)
+    return { pose, line: fitting[Math.floor(Math.random() * fitting.length)] ?? '', at: now, act }
+
   const lines = [
     ...LINES[pose],
+    ...(pose === 'idle' ? momentLines(now) : []),
     ...(isNoel && pose === 'idle' ? NOEL_LINES : []),
     ...(percent >= 80 && isChatty ? FULL_LINES : []),
-  ].filter(line => line !== last?.line)
+  ].filter(isFresh)
   const line = lines[Math.floor(Math.random() * lines.length)] ?? ''
-  return { pose, line, at: now }
+  return { pose, line, at: now, act: null }
 }
 
 /** The three rows of the pet, nine cells each. */
@@ -210,17 +379,20 @@ export function drawPet(pose: Pose, frame: number): [string, string, string] {
 }
 
 export const ACTS: Record<Pose, readonly Act[]> = {
-  idle: ['sleep', 'coffee', 'dance', 'juggle', 'handstand', 'fishing'],
-  thinking: ['duck', 'bulb', 'coffee'],
-  reading: ['book'],
-  editing: ['laptop', 'hammer'],
-  running: ['chase'],
-  waiting: ['sign'],
-  done: ['confetti', 'trophy'],
-  error: ['fire'],
-  poked: ['love', 'tickle', 'jump'],
-  grumpy: ['dizzy', 'steam'],
+  idle: ['sleep', 'coffee', 'dance', 'juggle', 'handstand', 'fishing', 'guitar', 'balloon', 'lift', 'game', 'yoga', 'pizza'],
+  thinking: ['duck', 'bulb', 'coffee', 'cook', 'crystal', 'board'],
+  reading: ['book', 'magnifier', 'news', 'telescope'],
+  editing: ['laptop', 'hammer', 'paint', 'broom', 'wand'],
+  running: ['chase', 'skate', 'jetpack', 'treadmill'],
+  waiting: ['sign', 'bell', 'hourglass', 'megaphone'],
+  done: ['confetti', 'trophy', 'fireworks', 'cake', 'cool', 'flag'],
+  error: ['fire', 'firstaid', 'storm', 'ghost'],
+  poked: ['love', 'tickle', 'jump', 'flower', 'wink', 'spin'],
+  grumpy: ['dizzy', 'steam', 'boxing', 'tableflip'],
 }
+
+/** Idle acts for December only. */
+export const NOEL_ACTS: readonly Act[] = ['gift', 'tree', 'snowman', 'cane']
 
 const ACT_MS = 12_000
 
@@ -230,10 +402,11 @@ type Performed = { pose: Pose; act: Act; at: number }
  * What the pet does now, picked at random so that sessions side by side differ.
  * It changes with the pose, and in a long pose every so often, never to the same.
  */
-export function perform(last: Performed | null, pose: Pose, now: number): Performed {
+export function perform(last: Performed | null, pose: Pose, now: number, isNoel = false): Performed {
   if (last !== null && last.pose === pose && now - last.at < ACT_MS) return last
-  const others = ACTS[pose].filter(act => act !== last?.act)
-  const acts = others.length > 0 ? others : ACTS[pose]
+  const all = isNoel && pose === 'idle' ? [...ACTS.idle, ...NOEL_ACTS] : ACTS[pose]
+  const others = all.filter(act => act !== last?.act)
+  const acts = others.length > 0 ? others : all
   return { pose, act: acts[Math.floor(Math.random() * acts.length)] ?? 'sleep', at: now }
 }
 
@@ -248,13 +421,14 @@ type Sprite = readonly [x: number, y: number, ...rows: string[]]
 
 const PAINT: Record<string, string> = {
   R: '#e5534b', Y: '#e0b83c', G: '#5fb878', B: '#5f9df7', K: '#e07ab0',
-  W: '#d8d3c4', S: '#8a8f98', D: '#5c616b', N: '#9a6b42', O: '#e0963c',
+  W: '#d8d3c4', S: '#8a8f98', D: '#5c616b', N: '#9a6b42', O: '#e0963c', X: '#1c1c1c',
 }
 
 const EYES_OPEN = ' ▐▛███▜▌ '
 const EYES_SHUT = ' ▐█████▌ '
 const ARMS_OUT = '▝▜█████▛▘'
 const LEGS = '  ▘▘ ▝▝  '
+const NO_LEGS = ' '.repeat(9)
 const MUG_AT_MOUTH: Sprite = [8, 2, 'WWWW', 'WWWW']
 const NO_ARMS: readonly Sprite[] = [[0, 2, '___'], [15, 2, '__']]
 
@@ -359,6 +533,243 @@ function stage(pose: Pose, act: Act, frame: number): { rows: readonly string[]; 
         rows: [frame % 4 < 2 ? EYES_OPEN : EYES_SHUT, ARMS_OUT, LEGS],
         sprites: [...NO_ARMS, MUG_AT_MOUTH, isEven ? [17, 1, '..Y.', '.OO.', 'OOOO', 'OOOO'] : [17, 1, '.Y..', '.OOO', 'OOOO', 'OOOO']],
       }
+    case 'guitar':
+      return {
+        rows: [isEven ? EYES_OPEN : EYES_SHUT, ARMS_OUT, LEGS],
+        sprites: [
+          [4, 2, 'OOOOOONNNNNNNNNN', 'OOOOOO....PP'],
+          [6, isEven ? 2 : 3, 'PP'],
+          isEven ? [18, 0, '.KK', 'KK'] : [20, 0, 'BB', 'B'],
+        ],
+      }
+    case 'balloon':
+      return { rows: open, sprites: [isEven ? [16, 0, '.RRRR', '.RRRR', 'PPS'] : [16, 0, '..RRRR', '..RRRR', 'PP.S']] }
+    case 'lift':
+      return isEven
+        ? { rows: armsUp, sprites: [[0, 0, 'SS', 'PP'], [16, 0, 'SSSS', 'PP']] }
+        : { rows: open, sprites: [[0, 2, 'PP', 'SS'], [16, 2, 'PP..', 'SSSS']] }
+    case 'game':
+      return {
+        rows: open,
+        sprites: [
+          ...NO_ARMS,
+          [4, 2, 'DDDDDDDDDD', 'DDDDDDDDDD'],
+          [4, 2, isEven ? 'DW' : 'WD'],
+          [12, 2, isEven ? 'RD' : 'DR'],
+          [2, 3, 'PP'],
+          [14, 3, 'PP'],
+        ],
+      }
+    case 'yoga':
+      return {
+        rows: [EYES_SHUT, ARMS_OUT, '  ▀▀▀▀▀  '],
+        sprites: isEven ? [[0, 0, 'Y'], [18, 0, 'Y..Y']] : [[1, 1, 'Y'], [19, 1, 'YY']],
+      }
+    case 'pizza':
+      // Smaller with each bite.
+      return ([
+        { rows: open, sprites: [[16, 0, 'NNNNNN', 'YYYYYY', 'PPYY', '..Y']] },
+        { rows: open, sprites: [[16, 0, '..NNNN', '..YYYY', 'PPYY']] },
+        { rows: [EYES_SHUT, ARMS_OUT, LEGS], sprites: [[16, 0, '....NN', '....YY', 'PP']] },
+      ] as const)[frame % 3] ?? { rows: open, sprites: [] }
+    case 'gift':
+      return frame % 4 < 3
+        ? { rows: open, sprites: [[18, 1, 'YY'], [16, 2, ...Array<string>(4).fill('BBYYBB')]] }
+        : { rows: armsUp, sprites: [[16, 0, 'BBYYBB', '__'], [16, 2, '______', 'BBYYBB', 'BBYYBB', 'BBYYBB']] }
+    case 'tree':
+      return {
+        rows: open,
+        sprites: [
+          [16, 0, '..YY..', '.GGGG.', '_GGGG_', 'GGGGGG', '..NN..'],
+          isEven ? [18, 2, 'RG', 'GR'] : [18, 2, 'GY', 'YG'],
+        ],
+      }
+    case 'snowman':
+      return {
+        rows: isEven ? open : armsUp,
+        sprites: [[16, 0, '_WWWWW', isEven ? '_WXWXW' : '_WWWWW', '__RRRR', '__WWWW'], [16, 4, 'WWWWWW', 'WWWWWW']],
+      }
+    case 'cane':
+      return {
+        rows: open,
+        sprites: [isEven
+          ? [16, 0, 'RRWWRR', 'WW..WW', 'RR', 'WW', 'RR', 'WW']
+          : [16, 0, 'WWRRWW', 'RR..RR', 'WW', 'RR', 'WW', 'RR']],
+      }
+    case 'cook':
+      // An egg, flipped over a pan.
+      return { rows: open, sprites: [[16, 2, 'PPDDDD', '..DDDD'], [18, isEven ? 1 : 0, 'YYYY']] }
+    case 'crystal':
+      return {
+        rows: own,
+        sprites: [[16, 0, '.BBBB.', 'BBBBBB', 'BBBBBB', 'DDDDDD'], isEven ? [18, 0, 'BW'] : [18, 1, 'WB']],
+      }
+    case 'board':
+      return {
+        rows: open,
+        sprites: [
+          [16, 0, 'GGGGGG', 'GGGGGG', 'GGGGGG', 'GGGGGG', 'NN..NN'],
+          [16, 1, ['W', 'W.W', 'W.W.W', 'WWWWW'][frame % 4] ?? ''],
+          [16, 3, ['', '', 'WW', 'WW.WW'][frame % 4] ?? ''],
+        ],
+      }
+    case 'magnifier':
+      return {
+        rows: own,
+        sprites: isEven
+          ? [[18, 0, 'SSSS', 'SWWS'], [16, 2, 'PPNN']]
+          : [[16, 0, 'SSSS', 'SWWS'], [16, 2, 'NN']],
+      }
+    case 'news':
+      return {
+        rows: own,
+        sprites: [
+          ...NO_ARMS,
+          [4, 2, 'DDDDDDWWWW', 'WWWWWWWWWW', 'WWWWWWWWWW'],
+          [4, 3, isEven ? '......D.D.' : '.......D.D'],
+          [2, 3, 'PP'],
+          [14, 3, 'PP'],
+        ],
+      }
+    case 'telescope':
+      return {
+        rows: open,
+        sprites: [
+          isEven ? [14, 0, 'SSSSDDDD', 'SSSSDDDD'] : [14, 0, 'SSSSDD', 'SSSSDD'],
+          ...(isEven ? [] : [[20, 0, '.Y', 'Y'] as const]),
+        ],
+      }
+    case 'paint': {
+      const strokes: readonly Sprite[] = [[18, 0, 'RR'], [20, 1, 'BB'], [18, 2, 'YY'], [20, 3, 'GG']]
+      return {
+        rows: open,
+        sprites: [[18, 0, 'WWWW', 'WWWW', 'WWWW', 'WWWW', 'N..N'], ...strokes.slice(0, 1 + (frame % 4))],
+      }
+    }
+    case 'broom':
+      return {
+        rows: open,
+        sprites: isEven
+          ? [[16, 0, 'N', 'N', 'PP', 'NN', 'YY', 'YY'], [20, 5, 'S']]
+          : [[18, 0, 'N', 'N', 'NN', 'NN', 'YYYY', 'YYYY'], [16, 2, 'PP']],
+      }
+    case 'wand':
+      return {
+        rows: isEven ? open : [EYES_SHUT, ARMS_OUT, LEGS],
+        sprites: [[16, 2, 'PP'], [18, 1, 'NN'], isEven ? [20, 0, 'YY', 'YY'] : [20, 0, 'Y.', '.Y', 'Y.', '.Y']],
+      }
+    case 'skate':
+      return {
+        rows: [EYES_OPEN, isEven ? ARMS_OUT : ' ▜█████▛▘', NO_LEGS],
+        sprites: [[2, 4, 'NNNNNNNNNNNNNN', '..DD....DD'], isEven ? [0, 0, 'SS'] : [0, 1, 'SS', '..', 'SS']],
+      }
+    case 'jetpack':
+      // Clouds go by on the way up.
+      return {
+        rows: [EYES_OPEN, ARMS_OUT, NO_LEGS],
+        sprites: [
+          isEven ? [4, 4, 'OOOO..OOOO', 'YYYY..YYYY'] : [4, 4, 'OOOO..OOOO'],
+          isEven ? [18, 0, '.WW.', 'WWWW'] : [18, 3, 'WWWW'],
+        ],
+      }
+    case 'treadmill':
+      return {
+        rows: [EYES_OPEN, ARMS_OUT, NO_LEGS],
+        sprites: [
+          isEven ? [4, 4, 'PP....PP'] : [6, 4, 'PP....PP'],
+          [18, 2, 'DD', 'D', 'D'],
+          [2, 5, 'DDDDDDDDDDDDDDDDDD'],
+          isEven ? [0, 0, 'B'] : [1, 1, 'B'],
+        ],
+      }
+    case 'bell':
+      return {
+        rows: open,
+        sprites: isEven ? [[16, 0, '.YY.', 'YYYY', 'OOOO']] : [[18, 0, '.YY.', 'YYYY', 'OOOO'], [16, 2, 'PP']],
+      }
+    case 'hourglass':
+      return {
+        rows: isEven ? open : [EYES_SHUT, ARMS_OUT, LEGS],
+        sprites: [[16, 2, 'PP'], isEven
+          ? [18, 0, 'NNNN', 'YYYY', '.WW.', 'WWWW', 'NNNN']
+          : [18, 0, 'NNNN', 'WWWW', '.YY.', 'YYYY', 'NNNN']],
+      }
+    case 'megaphone':
+      return {
+        rows: open,
+        sprites: [
+          [16, 1, 'RR', 'RR'],
+          [18, 0, 'RR', 'RR', 'RR', 'RR'],
+          isEven ? [20, 0, 'Y', '.', 'Y'] : [20, 0, '.Y', '.Y', '.Y', '.Y'],
+        ],
+      }
+    case 'fireworks': {
+      const ink = ['R', 'B', 'Y', 'K'][Math.floor(frame / 3) % 4] ?? 'R'
+      const burst = ['R..R', '.RR.', '.RR.', 'R..R'].map(row => row.replaceAll('R', ink))
+      return {
+        rows: frame % 3 === 2 ? armsUp : open,
+        sprites: [frame % 3 === 2 ? [18, 0, ...burst] : [18, frame % 3 === 0 ? 4 : 2, '.W', '.W']],
+      }
+    }
+    case 'cake':
+      return { rows: open, sprites: [[18, 0, isEven ? 'YY' : 'OO', 'WW'], [16, 2, 'KKKKKK', 'WWWWWW', 'SSSSSS']] }
+    case 'cool':
+      return { rows: own, sprites: [[4, 1, 'XXXXXXXXXX', 'XXXX..XXXX']] }
+    case 'flag':
+      return {
+        rows: open,
+        sprites: [isEven ? [16, 0, 'SBBBB', 'SBBBB', 'S', 'S', 'S'] : [16, 0, 'SBBB', 'SBBBBB', 'S', 'S', 'S']],
+      }
+    case 'firstaid':
+      // A plaster on the forehead, the kit at hand.
+      return {
+        rows: [isEven ? EYES_OPEN : EYES_SHUT, ARMS_OUT, LEGS],
+        sprites: [[8, 0, 'WW', 'WW'], [18, 1, 'SS'], [16, 2, 'WWBBWW', 'WWBBWW']],
+      }
+    case 'storm': {
+      const drops = isEven ? ['B__B__', '__B__B', 'B__B__'] : ['__B__B', 'B__B__', '__B__B']
+      return {
+        rows: [EYES_SHUT, ARMS_OUT, LEGS],
+        sprites: [
+          [16, 0, '.SSSS.', 'SSSSSS'],
+          frame % 4 === 3 ? [16, 2, '__YY__', '__Y___', '_YY___'] : [16, 2, ...drops],
+        ],
+      }
+    }
+    case 'ghost':
+      return {
+        rows: isEven ? open : armsUp,
+        sprites: [[16, isEven ? 0 : 1, '_WWWWW', '_WXWXW', '_WWWWW', '_W_W_W']],
+      }
+    case 'flower': {
+      const petals = isEven ? ['RRRR', 'RYYR'] : ['OOOO', 'OYYO']
+      return { rows: open, sprites: [[18, 0, ...petals, '.GG.', '.GG.'], [16, 2, 'PP']] }
+    }
+    case 'wink':
+      return isEven
+        ? { rows: [' ▐▛████▌ ', ARMS_OUT, LEGS], sprites: [[18, 0, '.Y', 'Y.Y', '.Y']] }
+        : { rows: open, sprites: [] }
+    case 'spin':
+      // Front, side, back, side.
+      return {
+        rows: [
+          [EYES_OPEN, ' ▐████▜▌ ', EYES_SHUT, ' ▐▛████▌ '][frame % 4] ?? EYES_OPEN,
+          isEven ? ARMS_OUT : ' ▜█████▛ ',
+          isEven ? LEGS : '   ▘▘▝▝  ',
+        ],
+        sprites: [],
+      }
+    case 'boxing':
+      return {
+        rows: [isEven ? EYES_OPEN : EYES_SHUT, ARMS_OUT, LEGS],
+        sprites: isEven
+          ? [[0, 2, 'BB', 'BB'], [16, 1, '..BBBB', 'PPBBBB', '..BBBB']]
+          : [[0, 1, 'BB', 'BB', 'BB'], [16, 2, 'BB', 'BB']],
+      }
+    case 'tableflip':
+      return frame % 4 < 2
+        ? { rows: open, sprites: [[16, 2, 'NNNNNN', 'N....N', 'N....N']] }
+        : { rows: armsUp, sprites: [isEven ? [18, 0, 'N..N', 'NNNN'] : [18, 1, 'NN', '.NN', '..NN']] }
   }
 }
 
@@ -575,10 +986,10 @@ async function animate($: EngineInterface) {
   const now = await $.clock.now()
   const pose = poseAt(now)
   const isNoel = new Date(now).getMonth() === 11
-  said = speak(said, pose, now, isNoel, contextPercent)
-  const { line } = said
-  performed = perform(performed, pose, now)
+  performed = perform(performed, pose, now, isNoel)
   const { act } = performed
+  said = speak(said, pose, now, isNoel, contextPercent, act)
+  const { line } = said
   await update($, pet, () => ({
     pose,
     act,

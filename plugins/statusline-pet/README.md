@@ -8,8 +8,10 @@ desktop app.
 - An animated Claude pet that follows what Claude is doing (thinking, reading,
   editing, running, waiting for you, done, error, idle) and chats in a bubble.
 - Little acts that change by themselves: sipping coffee, typing on a laptop,
-  reading a book, asking a rubber duck, chasing a bug, juggling, fishing, handstands.
+  asking a rubber duck, chasing a bug, playing guitar, skateboarding, flying a
+  jetpack, setting off fireworks and some fifty more, with a few just for December.
   They need a band at least 70 columns wide.
+- Lines that go with the act, the hour and the day of the week.
 - Click the pet and it answers; click too often and it gets grumpy.
 - Model and effort, folder, git branch and changed lines.
 - Context use, estimated session cost, prompt cache, session and weekly limits.
@@ -56,7 +58,7 @@ Set it when installing, in the config menu, or in `~/.claude/settings.json`:
 
 ## Development
 
-The pet's lines are in `LINES` in `hooks/register.tsx`. Check a change with:
+The pet's lines are in `LINES` and `ACT_LINES`, its acts in `ACTS` and `stage`, all in `hooks/register.tsx`. Check a change with:
 
 ```
 claude plugin validate plugins/statusline-pet
