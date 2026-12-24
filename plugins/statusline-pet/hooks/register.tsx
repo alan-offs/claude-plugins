@@ -299,6 +299,10 @@ const cacheText = (cache: NonNullable<Stats['cache']>, now: number) =>
   : cache.expiresAt === null ? 'cache warm'
   : `cache warm ${timeLeft(cache.expiresAt, now)}`
 
+// Middling tones, to read on a dark and a light background alike.
+const COST_COLOR = '#d7963c'
+const TOKEN_COLOR = { in: '#5f9df7', cr: '#5fb878', cw: '#d9b13b', out: '#e07ab0' }
+
 const levelColor = (percent: number) =>
   percent >= 80 ? '#e5534b' : percent >= 50 ? '#e0963c' : '#5fb878'
 
@@ -568,16 +572,26 @@ export const register: Register = (on, options) => {
                       : `${info.percent}% ${count(info.tokens)}/${count(info.window)}`}
                   </Text>
                 </Box>
-                {info.usd !== null && <Text dimColor wrap="truncate-end">{`$${info.usd.toFixed(2)} est.`}</Text>}
+                {info.usd !== null && <Text color={COST_COLOR} wrap="truncate-end">{`$${info.usd.toFixed(2)} est.`}</Text>}
                 {info.cache !== null && (
                   <Text color={info.cache.isWarm ? '#5fb878' : '#e5534b'} wrap="truncate-end">
                     {cacheText(info.cache, now)}
                   </Text>
                 )}
                 {info.request !== null && e.props.bodyColumns >= 125 && (
-                  <Text dimColor wrap="truncate-end">
-                    {`in ${count(info.request.input)}  cr ${count(info.request.read)}  cw ${count(info.request.write)}  out ${count(info.request.output)}`}
-                  </Text>
+                  <Box gap={2} flexShrink={0}>
+                    {([
+                      ['in', info.request.input],
+                      ['cr', info.request.read],
+                      ['cw', info.request.write],
+                      ['out', info.request.output],
+                    ] as const).map(([label, tokens]) => (
+                      <Box gap={1}>
+                        <Text dimColor>{label}</Text>
+                        <Text color={TOKEN_COLOR[label]}>{count(tokens)}</Text>
+                      </Box>
+                    ))}
+                  </Box>
                 )}
               </Box>
             ) : <Text> </Text>}
@@ -693,7 +707,7 @@ export const register: Register = (on, options) => {
                     : `${info.percent}% ${count(info.tokens)}/${count(info.window)}`}
                 </Text>
               </Box>
-              {info.usd !== null && <Text dimColor tabular>{`$${info.usd.toFixed(2)} est.`}</Text>}
+              {info.usd !== null && <Text color={COST_COLOR} tabular>{`$${info.usd.toFixed(2)} est.`}</Text>}
               {info.cache !== null && (
                 <Text color={info.cache.isWarm ? '#5fb878' : '#e5534b'}>
                   {cacheText(info.cache, now)}

@@ -190,3 +190,27 @@ test('a terminal set to pet leaves the figures out', { options: { terminal: 'pet
   for (const text of TERMINAL_FIGURES) expect(!!(await ui.find({ type: 'Text', text }))).toBe(false)
   await ui.unmount()
 })
+
+test('a wide terminal colors the latest request and the cost', async ($, on) => {
+  const clock = mock.clock(on, { now: DEC })
+  engine(on)
+  on('turn.step', async function* (_: any, e: any) {
+    return {
+      turnId: e.turnId, index: e.index, answer: '', toolUses: [], stopReason: 'end_turn',
+      usage: {
+        model: 'm', input_tokens: 4, cache_read_input_tokens: 221_000,
+        cache_creation_input_tokens: 24, output_tokens: 449,
+      },
+    }
+  } as any)
+  for await (const _ of $.turn.step({ turnId: 't', index: 0, model: 'm', messageCount: 1 } as any)) void _
+  const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, bodyColumns: 140 }, surface: 'terminal' })
+  await clock.advance(1000)
+  for (const [text, color] of [
+    [/^4$/, '#5f9df7'], [/^221k$/, '#5fb878'], [/^24$/, '#d9b13b'], [/^449$/, '#e07ab0'], [/est\./, '#d7963c'],
+  ] as const) {
+    const found = (await ui.find({ type: 'Text', text })) as any
+    expect(`${text} ${found?.props.color}`).toBe(`${text} ${color}`)
+  }
+  await ui.unmount()
+})
