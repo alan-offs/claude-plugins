@@ -1,6 +1,8 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-import { drawPet, modelName, petSvg, speak, timeLeft } from '../hooks/register'
+import {
+  ACTS, ACT_WIDTH, LINES, drawAct, drawPet, isDrawable, modelName, perform, petSvg, speak, timeLeft,
+} from '../hooks/register'
 
 const DEC = Date.UTC(2026, 11, 24, 12)
 const BAND = {
@@ -116,9 +118,33 @@ test('the pose follows the session: waiting, then done, then idle', async ($, on
 })
 
 test('every pet row is nine cells', () => {
-  for (const pose of ['idle', 'thinking', 'reading', 'editing', 'running', 'waiting', 'done', 'error'] as const)
+  for (const pose of ['idle', 'thinking', 'reading', 'editing', 'running', 'waiting', 'done', 'error', 'poked', 'grumpy'] as const)
     for (let frame = 0; frame < 12; frame++)
       for (const row of drawPet(pose, frame)) expect([...row].length).toBe(9)
+})
+
+test('every act keeps its width and two colors a cell, so a terminal shows it as painted', () => {
+  for (const [pose, acts] of Object.entries(ACTS) as any)
+    for (const act of acts)
+      for (let frame = 0; frame < 12; frame++) {
+        expect(`${act} ${frame} ${isDrawable(pose, act, frame)}`).toBe(`${act} ${frame} true`)
+        for (const pieces of drawAct(pose, act, frame))
+          expect([...pieces.map(({ cells }) => cells).join('')].length).toBe(ACT_WIDTH)
+      }
+})
+
+test('an act holds for a while, changes with the pose, and never repeats at once', () => {
+  let last = perform(null, 'idle', 0)
+  expect(perform(last, 'idle', 11_000)).toBe(last)
+  expect(perform(last, 'editing', 1000).pose).toBe('editing')
+  const seen = new Set([last.act])
+  for (let turn = 1; turn <= 300; turn++) {
+    const next = perform(last, 'idle', turn * 12_000)
+    expect(next.act === last.act).toBe(false)
+    seen.add(next.act)
+    last = next
+  }
+  expect(seen.size).toBe(ACTS.idle.length)
 })
 
 test('names and times', () => {
@@ -174,7 +200,7 @@ test('a terminal shows the pet, its bubble and every figure', async ($, on) => {
   engine(on)
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
   await clock.advance(1000)
-  for (const text of [/▜█████▛/, /◄/, /Merry Noel/, /Offspring Digital/, /⣰⣉⣀⣀⣀⣠⠊⠁/, ...TERMINAL_FIGURES]) {
+  for (const text of [/[▐▟][█▛]/, /◄/, /Merry Noel/, /Offspring Digital/, /⣰⣉⣀⣀⣀⣠⠊⠁/, ...TERMINAL_FIGURES]) {
     const found = await ui.find({ type: 'Text', text })
     expect(`${text} ${!!found}`).toBe(`${text} true`)
   }
@@ -214,3 +240,23 @@ test('a wide terminal colors the latest request and the cost', async ($, on) => 
   }
   await ui.unmount()
 })
+
+for (const surface of ['terminal', 'desktop'] as const)
+  test(`a click on the pet gets an answer, and too many annoy it (${surface})`, async ($, on) => {
+    const clock = mock.clock(on, { now: DEC })
+    engine(on)
+    const ui = await $.ui.mount({ ...BAND, surface })
+    await clock.advance(1000)
+    const says = async (lines: readonly string[]) => {
+      const texts = (await ui.findAll({ type: 'Text' })).map((each: any) => (each.text ?? '').trim())
+      return texts.some((text: string) => lines.includes(text))
+    }
+    const press = () => $.ui.press({ plugin: 'statusline-pet', key: 'pet' } as any)
+    await press()
+    expect(await says(LINES.poked)).toBe(true)
+    for (let click = 0; click < 4; click++) await press()
+    expect(await says(LINES.grumpy)).toBe(true)
+    await clock.advance(6000)
+    expect(await says([...LINES.poked, ...LINES.grumpy])).toBe(false)
+    await ui.unmount()
+  })

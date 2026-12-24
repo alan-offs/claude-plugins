@@ -3,8 +3,14 @@
 A statusline above the prompt, in the terminal and in the Code tab of the Claude
 desktop app.
 
+![The pet drinking coffee, dancing, reading, typing and asking for permission](../../docs/statusline-pet-demo.gif)
+
 - An animated Claude pet that follows what Claude is doing (thinking, reading,
   editing, running, waiting for you, done, error, idle) and chats in a bubble.
+- Little acts that change by themselves: sipping coffee, typing on a laptop,
+  reading a book, asking a rubber duck, chasing a bug, juggling, fishing, handstands.
+  They need a band at least 70 columns wide.
+- Click the pet and it answers; click too often and it gets grumpy.
 - Model and effort, folder, git branch and changed lines.
 - Context use, estimated session cost, prompt cache, session and weekly limits.
 - The Offspring Digital name and logo, plus a Santa hat and lights in December,

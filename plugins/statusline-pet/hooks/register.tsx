@@ -1,14 +1,19 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Limit, Pet, Pose, Stats } from '../types'
+import type { Act, Limit, Pet, Pose, Stats } from '../types'
 
 const FRAME_MS = 1000
 const STATS_MS = 10_000
 const DONE_MS = 10_000
+const POKE_MS = 4000
+// Clicks closer together than this add up, and this many annoy the pet.
+const POKE_GAP_MS = 2000
+const POKES_TO_ANNOY = 5
 
 const pet = atom({ plugin: 'statusline-pet', key: 'pet' } as const, {
   pose: 'idle',
+  act: 'sleep',
   frame: 0,
   now: 0,
   isNoel: false,
@@ -39,9 +44,11 @@ const POSE_COLOR: Record<Pose, string> = {
   waiting: '#e0b83c',
   done: '#5fb878',
   error: '#e5534b',
+  poked: '#e07ab0',
+  grumpy: '#e5534b',
 }
 
-const LINES: Record<Pose, readonly string[]> = {
+export const LINES: Record<Pose, readonly string[]> = {
   idle: [
     'Zzz... five more minutes.',
     "I'm not sleeping, I'm garbage collecting.",
@@ -105,6 +112,21 @@ const LINES: Record<Pose, readonly string[]> = {
     'Have you tried turning me off and on?',
     'I tripped over the internet.',
   ],
+  poked: [
+    'Hehe, that tickles!',
+    'Boop! Got me.',
+    'Aww, I like you too.',
+    'Eek! Warn me first!',
+    'Again! Again!',
+    'You found the secret button.',
+  ],
+  grumpy: [
+    'Hey! I am not a button!',
+    'Okay, okay! I am awake!',
+    'Stop poking, start coding!',
+    'Everything is spinning...',
+    'I am telling HR.',
+  ],
 }
 
 const NOEL_LINES = [
@@ -134,7 +156,7 @@ export function speak(
   percent: number,
 ): Said {
   const age = last === null ? Infinity : now - last.at
-  const isUrgent = pose === 'waiting' || pose === 'done' || pose === 'error'
+  const isUrgent = pose === 'poked' || pose === 'grumpy' || pose === 'waiting' || pose === 'done' || pose === 'error'
   const isDue =
     last === null ||
     (pose === last.pose ? age >= (pose === 'idle' ? 20_000 : 9_000) : isUrgent || age >= 4_000)
@@ -178,46 +200,251 @@ export function drawPet(pose: Pose, frame: number): [string, string, string] {
     case 'done':
       return isEven ? [armsTop, armsMid, '  ▝▘ ▝▘  '] : [top, mid, legs]
     case 'error':
+    case 'grumpy':
       return [shut, mid, legs]
+    case 'poked':
+      return isEven ? [armsTop, armsMid, legs] : [top, mid, legs]
     case 'idle':
       return [frame % 6 === 0 ? top : shut, mid, legs]
   }
+}
+
+export const ACTS: Record<Pose, readonly Act[]> = {
+  idle: ['sleep', 'coffee', 'dance', 'juggle', 'handstand', 'fishing'],
+  thinking: ['duck', 'bulb', 'coffee'],
+  reading: ['book'],
+  editing: ['laptop', 'hammer'],
+  running: ['chase'],
+  waiting: ['sign'],
+  done: ['confetti', 'trophy'],
+  error: ['fire'],
+  poked: ['love', 'tickle', 'jump'],
+  grumpy: ['dizzy', 'steam'],
+}
+
+const ACT_MS = 12_000
+
+type Performed = { pose: Pose; act: Act; at: number }
+
+/**
+ * What the pet does now, picked at random so that sessions side by side differ.
+ * It changes with the pose, and in a long pose every so often, never to the same.
+ */
+export function perform(last: Performed | null, pose: Pose, now: number): Performed {
+  if (last !== null && last.pose === pose && now - last.at < ACT_MS) return last
+  const others = ACTS[pose].filter(act => act !== last?.act)
+  const acts = others.length > 0 ? others : ACTS[pose]
+  return { pose, act: acts[Math.floor(Math.random() * acts.length)] ?? 'sleep', at: now }
+}
+
+/** Cells across the pet with what it holds: its own nine and two to its right. */
+export const ACT_WIDTH = 11
+
+type Piece = { cells: string; color?: string; back?: string }
+// Colors by row, two a cell each way, as the quarter blocks have it.
+type Pixels = (string | null)[][]
+/** Left, top and rows of paint: a letter of PAINT, `P` the pet's own, `_` nothing, `.` as it was. */
+type Sprite = readonly [x: number, y: number, ...rows: string[]]
+
+const PAINT: Record<string, string> = {
+  R: '#e5534b', Y: '#e0b83c', G: '#5fb878', B: '#5f9df7', K: '#e07ab0',
+  W: '#d8d3c4', S: '#8a8f98', D: '#5c616b', N: '#9a6b42', O: '#e0963c',
+}
+
+const EYES_OPEN = ' ▐▛███▜▌ '
+const EYES_SHUT = ' ▐█████▌ '
+const ARMS_OUT = '▝▜█████▛▘'
+const LEGS = '  ▘▘ ▝▝  '
+const MUG_AT_MOUTH: Sprite = [8, 2, 'WWWW', 'WWWW']
+const NO_ARMS: readonly Sprite[] = [[0, 2, '___'], [15, 2, '__']]
+
+/**
+ * The pet's rows for an act and what it holds, painted over it in order. The
+ * right hand ends at 16,2; a cell shows two colors at most, nothing being one.
+ */
+function stage(pose: Pose, act: Act, frame: number): { rows: readonly string[]; sprites: readonly Sprite[] } {
+  const isEven = frame % 2 === 0
+  const own = drawPet(pose, frame)
+  const armsUp = drawPet('waiting', 0)
+  const open = [EYES_OPEN, ARMS_OUT, LEGS]
+  switch (act) {
+    case 'sleep':
+      // A bubble at the nose, in and out with each breath.
+      return { rows: [EYES_SHUT, ARMS_OUT, LEGS], sprites: [isEven ? [8, 2, 'BB'] : [8, 2, 'BBBB', 'BBBB']] }
+    case 'coffee':
+      return frame % 4 < 2
+        ? { rows: open, sprites: [[16, 0, isEven ? '.S..' : '..S.', isEven ? '..S.' : '.S..', 'WWWWW', 'WWWW.']] }
+        : { rows: [EYES_SHUT, ARMS_OUT, LEGS], sprites: [...NO_ARMS, MUG_AT_MOUTH] }
+    case 'dance':
+      // A maraca in each hand.
+      return isEven
+        ? { rows: ['▗▟▛███▜▌ ', ' ▜█████▛▘', ' ▝▘  ▝▝  '], sprites: [[0, 0, 'RR', 'RR'], [16, 2, 'YY', 'YY']] }
+        : { rows: [' ▐▛███▜▙▖', '▝▜█████▛ ', '  ▘▘  ▝▘ '], sprites: [[16, 0, 'YY', 'YY'], [0, 2, 'RR', 'RR']] }
+    case 'juggle': {
+      const [a = '', b = '', c = ''] = ['RYB', 'BRY', 'YBR'][frame % 3] ?? 'RYB'
+      return { rows: open, sprites: [[16, 0, `..${b}${b}..`, `${a}${a}..${c}${c}`, 'PPPPP']] }
+    }
+    case 'handstand':
+      return { rows: [isEven ? '  ▌▌ ▐▐  ' : ' ▐▌   ▐▌ ', '▗▟█████▙▖', ' ▐▙███▟▌ '], sprites: [] }
+    case 'fishing':
+      return frame % 4 < 3
+        ? { rows: open, sprites: [[16, 0, '..NNS.', 'NN..S.', 'P...S.', isEven ? '....S.' : '......', 'BBBBBB']] }
+        : { rows: armsUp, sprites: [[16, 0, '..NNS.', 'NN..S.', '..OOOO', '...OO.', 'BBBBBB']] }
+    case 'duck':
+      return { rows: open, sprites: [[16, 0, isEven ? '.RYY..' : '..YY..', isEven ? '..YYYY' : '.RYYYY', 'PPPPP']] }
+    case 'bulb':
+      return { rows: open, sprites: [[16, 0, ...(isEven ? ['YYYY', 'YYYY'] : ['SSSS', 'SSSS']), '_DD.']] }
+    case 'book': {
+      const page = (['....', 'WW..', '..WW'] as const)[frame % 3] ?? '....'
+      return { rows: own, sprites: [...NO_ARMS, [8, 1, page], [4, 2, 'RRRRDDRRRR', 'RRRRDDRRRR'], [2, 3, 'PP'], [14, 3, 'PP']] }
+    }
+    case 'laptop':
+      // Seen from behind its lid, the hands taking turns at the keys.
+      return {
+        rows: open,
+        sprites: [
+          ...NO_ARMS,
+          [4, 2, 'SSSSSSSSSS', 'SSSSWWSSSS', 'DDDDDDDDDD'],
+          isEven ? [1, 2, 'PP'] : [2, 3, 'P'],
+          isEven ? [15, 3, 'P'] : [15, 2, 'PP'],
+        ],
+      }
+    case 'hammer':
+      return isEven
+        ? { rows: [' ▐▛███▜▙▖', '▝▜█████▛ ', LEGS], sprites: [[15, 0, 'SSSS'], [16, 1, 'NN']] }
+        : { rows: open, sprites: [[18, 1, 'SS', 'SS', 'SS'], [16, 2, 'NN'], [21, 1, 'Y', '.', 'Y'], [16, 4, 'YYYYYY']] }
+    case 'chase':
+      // A bug always just out of reach of both hands.
+      return { rows: own, sprites: [[16, 2, 'PP'], isEven ? [18, 3, 'G.G.', 'GGG.'] : [18, 3, '.G.G', '.GGG']] }
+    case 'sign':
+      return isEven
+        ? { rows: armsUp, sprites: [[16, 0, 'SRRRR', 'SRRRR', 'S']] }
+        : { rows: open, sprites: [[16, 0, 'SRRR', 'SRRRRR', 'S']] }
+    case 'confetti':
+      return {
+        rows: own,
+        sprites: isEven
+          ? [[18, 0, 'R..B'], [18, 2, '.Y.K'], [18, 4, 'G..R']]
+          : [[18, 0, 'K..G'], [18, 2, 'B..Y'], [18, 4, '.R']],
+      }
+    case 'trophy':
+      return { rows: open, sprites: [[16, 0, 'YYYY', '.YY.', isEven ? 'YYYY' : 'OOOO']] }
+    case 'love':
+      return {
+        rows: open,
+        sprites: [isEven ? [16, 0, '.R..R.', 'RRRRRR', '_RRRR.', '..RR..'] : [16, 1, '..RRRR', '...RR.']],
+      }
+    case 'tickle':
+      return {
+        rows: isEven
+          ? ['▗▟█████▌ ', ' ▜█████▛▘', ' ▝▘  ▝▝  ']
+          : [' ▐█████▙▖', '▝▜█████▛ ', '  ▘▘  ▝▘ '],
+        sprites: [],
+      }
+    case 'jump':
+      return { rows: isEven ? armsUp : open, sprites: [[18, 0, 'RR', 'RR', '..', 'RR']] }
+    case 'dizzy':
+      return {
+        rows: [isEven ? ' ▐▟███▜▌ ' : ' ▐▛███▟▌ ', ARMS_OUT, LEGS],
+        sprites: isEven ? [[0, 0, 'YY'], [18, 1, 'YY']] : [[0, 1, 'YY'], [18, 0, 'YY']],
+      }
+    case 'steam':
+      return {
+        rows: [EYES_SHUT, ARMS_OUT, LEGS],
+        sprites: isEven ? [[0, 0, 'S'], [18, 0, 'S.S']] : [[1, 0, 'S'], [18, 0, '.S.S', 'S.S']],
+      }
+    case 'fire':
+      // This is fine.
+      return {
+        rows: [frame % 4 < 2 ? EYES_OPEN : EYES_SHUT, ARMS_OUT, LEGS],
+        sprites: [...NO_ARMS, MUG_AT_MOUTH, isEven ? [17, 1, '..Y.', '.OO.', 'OOOO', 'OOOO'] : [17, 1, '.Y..', '.OOO', 'OOOO', 'OOOO']],
+      }
+  }
+}
+
+function paint(pose: Pose, act: Act | null, frame: number): Pixels {
+  const { rows, sprites } = act === null ? { rows: drawPet(pose, frame), sprites: [] } : stage(pose, act, frame)
+  const width = (act === null ? 9 : ACT_WIDTH) * 2
+  const pixels: Pixels = Array.from({ length: 6 }, (_, y) =>
+    Array.from({ length: width }, (_, x) => {
+      const bits = QUARTERS[[...(rows[y >> 1] ?? '')][x >> 1] ?? ' '] ?? 0
+      return (bits >> ((y % 2) * 2 + (x % 2))) & 1 ? POSE_COLOR[pose] : null
+    }),
+  )
+  for (const [left, top, ...lines] of sprites)
+    lines.forEach((line, dy) => [...line].forEach((letter, dx) => {
+      const row = pixels[top + dy]
+      if (letter === '.' || !row || left + dx >= width) return
+      row[left + dx] = letter === '_' ? null : letter === 'P' ? POSE_COLOR[pose] : PAINT[letter] ?? null
+    }))
+  return pixels
+}
+
+/** The three terminal rows of an act, neighbours of the same colors joined. */
+export function drawAct(pose: Pose, act: Act, frame: number): Piece[][] {
+  const pixels = paint(pose, act, frame)
+  return [0, 2, 4].map(y => {
+    const pieces: Piece[] = []
+    for (let x = 0; x < ACT_WIDTH * 2; x += 2) {
+      const four = [pixels[y]?.[x], pixels[y]?.[x + 1], pixels[y + 1]?.[x], pixels[y + 1]?.[x + 1]]
+      const [color, second] = [...new Set(four.filter(each => each != null))] as string[]
+      const mask = four.reduce((sum, each, bit) => sum + (each != null && each === color ? 1 << bit : 0), 0)
+      const cell = BLOCKS[mask] ?? ' '
+      const last = pieces[pieces.length - 1]
+      if (last && last.color === color && last.back === second) last.cells += cell
+      else pieces.push({ cells: cell, color, back: second })
+    }
+    return pieces
+  })
+}
+
+/** Whether a terminal can show an act as painted: two colors a cell, nothing being one. */
+export function isDrawable(pose: Pose, act: Act, frame: number): boolean {
+  const pixels = paint(pose, act, frame)
+  for (let y = 0; y < 6; y += 2)
+    for (let x = 0; x < ACT_WIDTH * 2; x += 2)
+      if (new Set([pixels[y]?.[x], pixels[y]?.[x + 1], pixels[y + 1]?.[x], pixels[y + 1]?.[x + 1]]).size > 2) return false
+  return true
 }
 
 // Which quarters of its cell a block character fills:
 // 1 upper left, 2 upper right, 4 lower left, 8 lower right.
 const QUARTERS: Record<string, number> = {
   ' ': 0, '█': 15, '▌': 5, '▐': 10, '▘': 1, '▝': 2, '▖': 4, '▗': 8,
-  '▛': 7, '▜': 11, '▙': 13, '▟': 14,
+  '▛': 7, '▜': 11, '▙': 13, '▟': 14, '▀': 3, '▄': 12, '▚': 9, '▞': 6,
 }
+const BLOCKS = Object.fromEntries(Object.entries(QUARTERS).map(([block, bits]) => [bits, block]))
 
 const SCALE = 4
+const PET_UNITS = 18
+const ACT_UNITS = ACT_WIDTH * 2
 
 /**
  * The pet as one picture. As text, the app's line spacing would cut it into
  * strips. A quarter cell is one unit wide and two high, as in a terminal.
  */
-export function petSvg(pose: Pose, frame: number, hasHat: boolean): string {
+export function petSvg(pose: Pose, frame: number, hasHat: boolean, act: Act | null = null): string {
   const top = hasHat ? 4 : 0
+  const width = act === null ? PET_UNITS : ACT_UNITS
   const rects: string[] = []
   const rect = (x: number, y: number, w: number, h: number, fill: string) =>
     rects.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`)
 
-  drawPet(pose, frame).forEach((row, index) => {
-    for (const half of [0, 1]) {
-      const cells = [...row].flatMap(char => {
-        const bits = (QUARTERS[char] ?? 0) >> (half * 2)
-        return [(bits & 1) !== 0, (bits & 2) !== 0]
-      })
+  const pixels = paint(pose, act, frame)
+  // The pet first, then what it holds.
+  const colors = new Set([POSE_COLOR[pose], ...pixels.flat()])
+  for (const color of colors) {
+    if (color === null) continue
+    pixels.forEach((row, y) => {
       // Neighbours join into one rect, so no seam shows between them.
-      for (let x = 0; x < cells.length; x++) {
-        if (!cells[x]) continue
+      for (let x = 0; x < row.length; x++) {
+        if (row[x] !== color) continue
         const from = x
-        while (cells[x + 1]) x++
-        rect(from, top + index * 4 + half * 2, x - from + 1, 2, POSE_COLOR[pose])
+        while (row[x + 1] === color) x++
+        rect(from, top + y * 2, x - from + 1, 2, color)
       }
-    }
-  })
+    })
+  }
   if (hasHat) {
     rect(7, 0, 6, 1, '#d7262b')
     rect(5, 1, 9, 2, '#d7262b')
@@ -226,7 +453,7 @@ export function petSvg(pose: Pose, frame: number, hasHat: boolean): string {
   }
 
   const height = top + 12
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${18 * SCALE}" height="${height * SCALE}" viewBox="0 0 18 ${height}" shape-rendering="crispEdges">${rects.join('')}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width * SCALE}" height="${height * SCALE}" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">${rects.join('')}</svg>`
 }
 
 // The company's round icon, traced from offspringdigital.com's 192px one.
@@ -325,14 +552,19 @@ async function git($: EngineInterface, cwd: string, args: string[]) {
 let status: 'busy' | 'waiting' | 'idle' = 'idle'
 let activity: Pose = 'thinking'
 let ended: { pose: 'done' | 'error'; at: number } | null = null
+let poked: { count: number; at: number } | null = null
 let effort: string | null = null
 let isStarted = false
 let isMeasuring = false
 let said: Said | null = null
+let performed: Performed | null = null
+// Sessions side by side do not move in step.
+const firstFrame = Math.floor(Math.random() * 12)
 let request: Stats['request'] = null
 let contextPercent = 0
 
 function poseAt(now: number): Pose {
+  if (poked && now - poked.at < POKE_MS) return poked.count >= POKES_TO_ANNOY ? 'grumpy' : 'poked'
   if (status === 'waiting') return 'waiting'
   if (ended?.pose === 'error') return 'error'
   if (ended && now - ended.at < DONE_MS) return 'done'
@@ -345,13 +577,25 @@ async function animate($: EngineInterface) {
   const isNoel = new Date(now).getMonth() === 11
   said = speak(said, pose, now, isNoel, contextPercent)
   const { line } = said
+  performed = perform(performed, pose, now)
+  const { act } = performed
   await update($, pet, () => ({
     pose,
-    frame: Math.floor(now / FRAME_MS),
+    act,
+    frame: Math.floor(now / FRAME_MS) + firstFrame,
     now,
     isNoel,
     line,
   }))
+}
+
+/** A click on the pet: it answers at once, each time with other words and another act. */
+async function poke($: EngineInterface) {
+  const at = await $.clock.now()
+  poked = { count: poked && at - poked.at < POKE_GAP_MS ? poked.count + 1 : 1, at }
+  if (said) said = { ...said, at: -Infinity }
+  if (performed) performed = { ...performed, at: -Infinity }
+  await animate($)
 }
 
 async function measure($: EngineInterface) {
@@ -480,15 +724,17 @@ export const register: Register = (on, options) => {
     }
 
     start($)
-    const { pose, frame, now, isNoel, line } = await read($, pet)
+    const { pose, act: performing, frame, now, isNoel, line } = await read($, pet)
     const info = await read($, stats)
     const isEven = frame % 2 === 0
+    // A narrow band has no room for what the pet holds.
+    const act = e.props.bodyColumns >= 70 ? performing : null
     const lights = isEven
       ? ['#e5534b', '#5fb878', '#e0b83c']
       : ['#e0b83c', '#e5534b', '#5fb878']
 
     if (e.surface === 'terminal') {
-      const { Box, Text } = $.ui.resolve(e)
+      const { Box, Button, Text } = $.ui.resolve(e)
       const color = POSE_COLOR[pose]
       const isWide = e.props.bodyColumns >= 100
 
@@ -517,15 +763,27 @@ export const register: Register = (on, options) => {
 
       return (
         <Box alignItems="flex-end" gap={1}>
-          <Box flexDirection="column" flexShrink={0} width={9}>
-            {isNoel && (
-              <Box>
-                <Text color="#e8e8e8">{' ▗▄'}</Text>
-                <Text color="#e8e8e8" backgroundColor="#d70000">{'▄▄▄▄'}</Text>
-                <Text color="#e8e8e8">{isEven ? '▌ ' : '▖ '}</Text>
+          <Box flexShrink={0}>
+            <Button key="pet" label="Claude pet" plain onPress={() => poke($)}>
+              <Box flexDirection="column" flexShrink={0} width={act === null ? 9 : ACT_WIDTH}>
+                {isNoel && (
+                  <Box>
+                    <Text color="#e8e8e8">{' ▗▄'}</Text>
+                    <Text color="#e8e8e8" backgroundColor="#d70000">{'▄▄▄▄'}</Text>
+                    <Text color="#e8e8e8">{isEven ? '▌ ' : '▖ '}</Text>
+                  </Box>
+                )}
+                {act === null
+                  ? drawPet(pose, frame).map(row => <Text color={color}>{row}</Text>)
+                  : drawAct(pose, act, frame).map(pieces => (
+                      <Box>
+                        {pieces.map(({ cells, color: ink, back }) => (
+                          <Text color={ink} backgroundColor={back}>{cells}</Text>
+                        ))}
+                      </Box>
+                    ))}
               </Box>
-            )}
-            {drawPet(pose, frame).map(row => <Text color={color}>{row}</Text>)}
+            </Button>
           </Box>
 
           <Box flexDirection="column" flexGrow={1} flexShrink={1}>
@@ -544,7 +802,7 @@ export const register: Register = (on, options) => {
                 </Box>
               )}
               <Box flexGrow={1} />
-              {isWide && <Box flexShrink={0}><Text bold>Offspring Digital</Text></Box>}
+              {isWide && <Text bold wrap="truncate-end">Offspring Digital</Text>}
             </Box>
 
             {terminal === 'full' && info !== null ? (
@@ -613,7 +871,7 @@ export const register: Register = (on, options) => {
       )
     }
 
-    const { Box, Svg, Text } = $.ui.resolve(e)
+    const { Box, Button, Svg, Text } = $.ui.resolve(e)
     // About eight pixels a cell, in steps so a resize seldom redraws the snow.
     const snowWidth = Math.min(2400, Math.ceil((e.props.bodyColumns * 8) / 200) * 200)
     const hasHat = isNoel && e.props.maxRows >= 4
@@ -651,13 +909,18 @@ export const register: Register = (on, options) => {
             />
           </Box>
         )}
-        <Box flexShrink={0}>
-          <Svg
-            source={petSvg(pose, frame, hasHat)}
-            alt={`Claude pet, ${pose}`}
-            width={18 * SCALE}
-            height={(hasHat ? 16 : 12) * SCALE}
-          />
+        {/* Positioned, so that the snow neither covers it nor takes its clicks. */}
+        <Box flexShrink={0} position="relative">
+          <Button key="pet" label="Claude pet" plain onPress={() => poke($)}>
+            <Box>
+              <Svg
+                source={petSvg(pose, frame, hasHat, act)}
+                alt={`Claude pet, ${pose}`}
+                width={(act === null ? PET_UNITS : ACT_UNITS) * SCALE}
+                height={(hasHat ? 16 : 12) * SCALE}
+              />
+            </Box>
+          </Button>
         </Box>
 
         <Box flexDirection="column" flexGrow={1} flexShrink={1}>

@@ -1,9 +1,19 @@
 export type Pose =
   | 'idle' | 'thinking' | 'reading' | 'editing'
   | 'running' | 'waiting' | 'done' | 'error'
+  /** Clicked, and clicked too often. */
+  | 'poked' | 'grumpy'
+
+/** What the pet is up to within a pose; most have something in its hands. */
+export type Act =
+  | 'sleep' | 'coffee' | 'dance' | 'juggle' | 'handstand' | 'fishing'
+  | 'duck' | 'bulb' | 'book' | 'laptop' | 'hammer' | 'chase' | 'sign'
+  | 'confetti' | 'trophy' | 'fire'
+  | 'love' | 'tickle' | 'jump' | 'dizzy' | 'steam'
 
 export type Pet = {
   pose: Pose
+  act: Act
   frame: number
   now: number
   isNoel: boolean
