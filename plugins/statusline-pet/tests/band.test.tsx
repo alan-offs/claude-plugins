@@ -67,7 +67,7 @@ test('snow falls in December and its markup holds still between frames', async (
   await ui.unmount()
 })
 
-test('a terminal draws nothing of the mod and runs no git', async ($, on) => {
+test('a terminal turned off draws nothing of the mod and runs no git', { options: { terminal: 'off' } }, async ($, on) => {
   const clock = mock.clock(on, { now: DEC })
   const calls: string[] = []
   engine(on, calls)
@@ -165,4 +165,28 @@ test('a line holds while tools flicker, and an urgent one comes at once', () => 
   expect(speak(first, 'reading', 4000, false, 0).pose).toBe('reading')
   for (let i = 0; i < 50; i++)
     expect(speak(first, 'thinking', 9000, false, 0).line === first.line).toBe(false)
+})
+
+const TERMINAL_FIGURES = [/Opus 5\.6/, /feature\/x/, /\+153/, /42% 84k\/200k/, /\$1\.23 est\./, /35%/, /81%/]
+
+test('a terminal shows the pet, its bubble and every figure', async ($, on) => {
+  const clock = mock.clock(on, { now: DEC })
+  engine(on)
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  await clock.advance(1000)
+  for (const text of [/▜█████▛/, /◄/, /Merry Noel/, /Offspring Digital/, ...TERMINAL_FIGURES]) {
+    const found = await ui.find({ type: 'Text', text })
+    expect(`${text} ${!!found}`).toBe(`${text} true`)
+  }
+  await ui.unmount()
+})
+
+test('a terminal set to pet leaves the figures out', { options: { terminal: 'pet' } }, async ($, on) => {
+  const clock = mock.clock(on, { now: DEC })
+  engine(on)
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  await clock.advance(1000)
+  expect(!!(await ui.find({ type: 'Text', text: /◄/ }))).toBe(true)
+  for (const text of TERMINAL_FIGURES) expect(!!(await ui.find({ type: 'Text', text }))).toBe(false)
+  await ui.unmount()
 })

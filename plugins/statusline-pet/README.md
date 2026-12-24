@@ -1,15 +1,16 @@
 # statusline-pet
 
-A statusline for the Code tab of the Claude desktop app, drawn above the prompt.
+A statusline above the prompt, in the terminal and in the Code tab of the Claude
+desktop app.
 
 - An animated Claude pet that follows what Claude is doing (thinking, reading,
   editing, running, waiting for you, done, error, idle) and chats in a bubble.
 - Model and effort, folder, git branch and changed lines.
 - Context use, estimated session cost, prompt cache, session and weekly limits.
-- The Offspring Digital logo, plus a Santa hat, lights and snow in December.
+- The Offspring Digital name (with its logo on the desktop), plus a Santa hat and
+  lights in December, and falling snow on the desktop.
 
-It draws in the desktop app only; a terminal session is left as it is. The
-pet's lines are fixed text, so it makes no model calls and uses no tokens. It
+The pet's lines are fixed text, so it makes no model calls and uses no tokens. It
 runs read-only `git` commands in the session's folder and sends nothing anywhere.
 
 ## Install
@@ -25,6 +26,27 @@ Or in the desktop app: **+** next to the prompt box, **Plugins**, **Add
 marketplace** with `alan-offs/claude-plugins`, then **Add plugin**.
 
 Start a new session after installing.
+
+## Options
+
+`terminal` says how much a terminal session shows; the desktop app always shows
+everything.
+
+| Value | Shows |
+| --- | --- |
+| `full` (default) | The pet and every figure. |
+| `pet` | The pet alone, for use beside a statusline of your own. |
+| `off` | Nothing; desktop app only. |
+
+Set it when installing, in the config menu, or in `~/.claude/settings.json`:
+
+```json
+{
+  "pluginConfigs": {
+    "statusline-pet@offspring-digital-plugins": { "options": { "terminal": "pet" } }
+  }
+}
+```
 
 ## Development
 

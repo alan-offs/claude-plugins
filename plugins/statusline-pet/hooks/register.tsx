@@ -291,6 +291,11 @@ export function timeLeft(until: number, now: number): string {
   return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`
 }
 
+const cacheText = (cache: NonNullable<Stats['cache']>, now: number) =>
+  !cache.isWarm ? 'cache cold'
+  : cache.expiresAt === null ? 'cache warm'
+  : `cache warm ${timeLeft(cache.expiresAt, now)}`
+
 const levelColor = (percent: number) =>
   percent >= 80 ? '#e5534b' : percent >= 50 ? '#e0963c' : '#5fb878'
 
@@ -385,8 +390,7 @@ async function measure($: EngineInterface) {
   }
 }
 
-// Timers start with the first desktop drawing, so a terminal session, which
-// has its own statusline, pays nothing.
+// Timers start with the first drawing, so a session that shows no band pays nothing.
 function start($: EngineInterface) {
   if (isStarted) return
   isStarted = true
@@ -398,7 +402,11 @@ function start($: EngineInterface) {
   })
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  // How much a terminal shows: `full`, `pet` (beside a statusline of one's own)
+  // or `off`. The desktop app always shows it all.
+  const terminal = options.terminal ?? 'full'
+
   on('session.state', ($, e, next) => {
     status = e.status
     return next(e)
@@ -445,17 +453,126 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.surface !== 'desktop' || e.props.hasSurvey) return next(e)
+    if (e.props.hasSurvey) return next(e)
+    if (e.surface === 'terminal') {
+      if (terminal === 'off' || e.props.maxRows < 4) return next(e)
+    } else if (e.surface !== 'desktop') {
+      return next(e)
+    }
 
     start($)
     const { pose, frame, now, isNoel, line } = await read($, pet)
     const info = await read($, stats)
-    const { Box, Svg, Text } = $.ui.resolve(e)
-
     const isEven = frame % 2 === 0
     const lights = isEven
       ? ['#e5534b', '#5fb878', '#e0b83c']
       : ['#e0b83c', '#e5534b', '#5fb878']
+
+    if (e.surface === 'terminal') {
+      const { Box, Text } = $.ui.resolve(e)
+      const color = POSE_COLOR[pose]
+      const isWide = e.props.bodyColumns >= 100
+
+      const bar = (percent: number) => {
+        const filled = Math.min(10, Math.max(0, Math.round(percent / 10)))
+        return (
+          <Box flexShrink={0}>
+            <Text color={levelColor(percent)}>{'█'.repeat(filled)}</Text>
+            <Text dimColor>{'░'.repeat(10 - filled)}</Text>
+          </Box>
+        )
+      }
+
+      const limitRow = (label: string, limit: Limit) => (
+        <Box gap={1} flexShrink={0}>
+          <Text dimColor>{label}</Text>
+          {isWide && bar(limit.percent)}
+          <Text color={levelColor(limit.percent)}>{`${Math.round(limit.percent)}%`}</Text>
+          {limit.resetsAt !== null && (
+            <Text dimColor>{`↻ ${timeLeft(limit.resetsAt, now)}`}</Text>
+          )}
+        </Box>
+      )
+
+      const twinkle = lights.map(each => <Text color={each}>•</Text>)
+
+      return (
+        <Box alignItems="flex-end" gap={1}>
+          <Box flexDirection="column" flexShrink={0} width={9}>
+            {isNoel && (
+              <Box>
+                <Text color="#e8e8e8">{' ▗▄'}</Text>
+                <Text color="#e8e8e8" backgroundColor="#d70000">{'▄▄▄▄'}</Text>
+                <Text color="#e8e8e8">{isEven ? '▌ ' : '▖ '}</Text>
+              </Box>
+            )}
+            {drawPet(pose, frame).map(row => <Text color={color}>{row}</Text>)}
+          </Box>
+
+          <Box flexDirection="column" flexGrow={1} flexShrink={1}>
+            <Box height={1} gap={2}>
+              {!!line && (
+                <Box flexShrink={0}>
+                  <Text color={color}>◄</Text>
+                  <Text color="#1c1c1c" backgroundColor={color}>{` ${line} `}</Text>
+                </Box>
+              )}
+              {isNoel && isWide && (
+                <Box gap={1} flexShrink={0}>
+                  <Box>{twinkle}</Box>
+                  <Text bold color="#e5534b">Merry Noel</Text>
+                  <Box>{twinkle}</Box>
+                </Box>
+              )}
+              {isWide && <Text bold wrap="truncate-end">Offspring Digital</Text>}
+            </Box>
+
+            {terminal === 'full' && info !== null ? (
+              <Box height={1} gap={2}>
+                <Box flexShrink={0}>
+                  <Text bold>{info.effort ? `${info.model} · ${info.effort}` : info.model}</Text>
+                </Box>
+                {isWide && <Box flexShrink={0}><Text dimColor>{info.folder}</Text></Box>}
+                {info.branch !== null && (
+                  <Text wrap="truncate-end">{info.isDirty ? `✗ ${info.branch}` : info.branch}</Text>
+                )}
+                {info.added > 0 && <Box flexShrink={0}><Text color="#5fb878">{`+${info.added}`}</Text></Box>}
+                {info.removed > 0 && <Box flexShrink={0}><Text color="#e5534b">{`-${info.removed}`}</Text></Box>}
+              </Box>
+            ) : <Text> </Text>}
+
+            {terminal === 'full' && info !== null ? (
+              <Box height={1} gap={2}>
+                <Box gap={1} flexShrink={0}>
+                  <Text dimColor>Context</Text>
+                  {bar(info.percent ?? 0)}
+                  <Text>
+                    {info.percent === null
+                      ? '--'
+                      : `${info.percent}% ${count(info.tokens)}/${count(info.window)}`}
+                  </Text>
+                </Box>
+                {info.usd !== null && <Text dimColor wrap="truncate-end">{`$${info.usd.toFixed(2)} est.`}</Text>}
+                {info.cache !== null && (
+                  <Text color={info.cache.isWarm ? '#5fb878' : '#e5534b'} wrap="truncate-end">
+                    {cacheText(info.cache, now)}
+                  </Text>
+                )}
+              </Box>
+            ) : <Text> </Text>}
+
+            {terminal === 'full' && info !== null && (info.session !== null || info.week !== null) ? (
+              <Box height={1} gap={2}>
+                {info.session !== null && limitRow('Session', info.session)}
+                {info.week !== null && limitRow('Weekly', info.week)}
+              </Box>
+            ) : <Text> </Text>}
+          </Box>
+        </Box>
+      )
+    }
+
+    const { Box, Svg, Text } = $.ui.resolve(e)
     // About eight pixels a cell, in steps so a resize seldom redraws the snow.
     const snowWidth = Math.min(2400, Math.ceil((e.props.bodyColumns * 8) / 200) * 200)
     const hasHat = isNoel && e.props.maxRows >= 4
@@ -552,11 +669,7 @@ export const register: Register = on => {
               {info.usd !== null && <Text dimColor tabular>{`$${info.usd.toFixed(2)} est.`}</Text>}
               {info.cache !== null && (
                 <Text color={info.cache.isWarm ? '#5fb878' : '#e5534b'}>
-                  {!info.cache.isWarm
-                    ? 'cache cold'
-                    : info.cache.expiresAt === null
-                      ? 'cache warm'
-                      : `cache warm ${timeLeft(info.cache.expiresAt, now)}`}
+                  {cacheText(info.cache, now)}
                 </Text>
               )}
             </Box>

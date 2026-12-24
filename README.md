@@ -17,4 +17,4 @@ Start a new session after installing.
 | Plugin | Description |
 | --- | --- |
 | [context-bar](plugins/context-bar) | Stacked context-usage bar above the prompt; `/show-context` toggles it. |
-| [statusline-pet](plugins/statusline-pet) | Desktop app band above the prompt: a talking Claude pet with git, context, cost, cache and plan limits. |
+| [statusline-pet](plugins/statusline-pet) | Statusline above the prompt, in the terminal and the desktop app: a talking Claude pet with git, context, cost, cache and plan limits. |
