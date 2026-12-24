@@ -276,24 +276,6 @@ export function snowSvg(width: number): string {
   return svg
 }
 
-/**
- * One row of a terminal's snow, `width` cells. Flakes fall a row a frame and
- * sway a cell; they pass six rows, of which the band shows four.
- */
-export function snowRow(row: number, width: number, frame: number): string {
-  const cells = Array<string>(width).fill(' ')
-  const total = Math.floor(width / 5)
-  for (let index = 0; index < total; index++) {
-    const fallen = frame + index * 5 + Math.floor(index / 3)
-    if (fallen % 6 !== row) continue
-    // Each pass takes a new column, so the same ones do not repeat.
-    const pass = Math.floor(fallen / 6)
-    const x = (index * 5 + pass * 7 + (row % 2)) % width
-    cells[x] = '*·•'.charAt(index % 3)
-  }
-  return cells.join('')
-}
-
 /** `claude-opus-5-6[1m]` reads `Opus 5.6`; an unknown spelling is kept. */
 export function modelName(id: string): string {
   const match = /(opus|sonnet|haiku|fable)-(\d+)(?:-(\d{1,2}))?(?!\d)/i.exec(id)
@@ -531,20 +513,6 @@ export const register: Register = (on, options) => {
         </Box>
       )
 
-      // Snow fills what a row leaves free, so it never lands among the figures.
-      // It is held to the right edge, which the rows share, to fall straight.
-      const snow = (row: number, right = 0) => (
-        <Box height={1} width={0} flexGrow={1} overflow="hidden" justifyContent="flex-end">
-          {isNoel && (
-            <Box flexShrink={0}>
-              <Text color="#8fb8dd">
-                {snowRow(row, e.props.bodyColumns, frame).slice(0, e.props.bodyColumns - right)}
-              </Text>
-            </Box>
-          )}
-        </Box>
-      )
-
       const twinkle = lights.map(each => <Text color={each}>•</Text>)
 
       return (
@@ -575,7 +543,7 @@ export const register: Register = (on, options) => {
                   <Box>{twinkle}</Box>
                 </Box>
               )}
-              {snow(0, isWide ? 19 : 0)}
+              <Box flexGrow={1} />
               {isWide && <Box flexShrink={0}><Text bold>Offspring Digital</Text></Box>}
             </Box>
 
@@ -590,9 +558,8 @@ export const register: Register = (on, options) => {
                 )}
                 {info.added > 0 && <Box flexShrink={0}><Text color="#5fb878">{`+${info.added}`}</Text></Box>}
                 {info.removed > 0 && <Box flexShrink={0}><Text color="#e5534b">{`-${info.removed}`}</Text></Box>}
-                {snow(1)}
               </Box>
-            ) : <Box height={1}>{snow(1)}</Box>}
+            ) : <Text> </Text>}
 
             {terminal === 'full' && info !== null ? (
               <Box height={1} gap={2}>
@@ -626,17 +593,15 @@ export const register: Register = (on, options) => {
                     ))}
                   </Box>
                 )}
-                {snow(2)}
               </Box>
-            ) : <Box height={1}>{snow(2)}</Box>}
+            ) : <Text> </Text>}
 
             {terminal === 'full' && info !== null && (info.session !== null || info.week !== null) ? (
               <Box height={1} gap={2}>
                 {info.session !== null && limitRow('Session', info.session)}
                 {info.week !== null && limitRow('Weekly', info.week)}
-                {snow(3)}
               </Box>
-            ) : <Box height={1}>{snow(3)}</Box>}
+            ) : <Text> </Text>}
           </Box>
 
           {e.props.bodyColumns >= 70 && (
